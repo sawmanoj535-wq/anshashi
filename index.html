@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+  <title>Indian Food My Home | Authentic Indian Food Delivered Fresh</title>
+  <meta name="description" content="Order authentic Indian food online. Biryani, Momos, Butter Chicken, Dal Makhani and more. Fast delivery to your doorstep.">
+  <meta name="keywords" content="Indian food, biryani, momos, butter chicken, food delivery, dal makhani, paneer">
+  <meta property="og:title" content="Indian Food My Home">
+  <meta property="og:description" content="Authentic Indian food delivered fresh to your home">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍛</text></svg>">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/delivery.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     NOTIFICATION CONTAINER
+     ============================================================ -->
+<div id="notification-container"></div>
+
+<!-- ============================================================
+     TOP NAVBAR
+     ============================================================ -->
+<nav class="top-nav">
+  <div class="nav-logo" onclick="navigateTo('home')" style="cursor:pointer">
+    <div class="nav-logo-icon">🍛</div>
+    <div class="nav-logo-text">
+      <div class="nav-logo-title">Indian Food</div>
+      <div class="nav-logo-sub">My Home</div>
+    </div>
+  </div>
+
+  <div class="nav-search-wrap">
+    <span class="nav-search-icon">🔍</span>
+    <input type="text" id="main-search" placeholder="Search biryani, momos, paneer..." autocomplete="off">
+    <div class="search-suggestions" id="search-suggestions"></div>
+  </div>
+
+  <div class="nav-actions">
+    <button class="nav-action-btn" onclick="navigateTo('wishlist')" title="Wishlist">❤️</button>
+    <button class="nav-action-btn" onclick="navigateTo('cart')" title="Cart" style="position:relative">
+      🛒
+      <span class="cart-count" style="display:none">0</span>
+    </button>
+    <button class="nav-action-btn" id="nav-user-icon" onclick="AppState.user ? navigateTo('profile') : showLoginModal()" title="Account">👤</button>
+  </div>
+</nav>
+
+<!-- ============================================================
+     BOTTOM NAVIGATION
+     ============================================================ -->
+<nav class="bottom-nav">
+  <button class="nav-tab active" data-page="home" onclick="navigateTo('home')">
+    <span class="tab-icon">🏠</span>
+    <span>Home</span>
+  </button>
+  <button class="nav-tab" data-page="menu" onclick="navigateTo('menu')">
+    <span class="tab-icon">🍽️</span>
+    <span>Menu</span>
+  </button>
+  <button class="nav-tab" data-page="cart" onclick="navigateTo('cart')" style="position:relative">
+    <span class="tab-icon">🛒</span>
+    <span>Cart</span>
+    <span class="cart-count" style="display:none;position:absolute;top:4px;right:18px">0</span>
+  </button>
+  <button class="nav-tab" data-page="orders" onclick="navigateTo('orders')">
+    <span class="tab-icon">📦</span>
+    <span>Orders</span>
+  </button>
+  <button class="nav-tab" data-page="profile" onclick="navigateTo('profile')">
+    <span class="tab-icon">👤</span>
+    <span>Profile</span>
+  </button>
+</nav>
+
+<!-- ============================================================
+     PAGE: HOME
+     ============================================================ -->
+<section class="page-section active" id="page-home">
+
+  <!-- Hero Banner -->
+  <div class="hero-banner">
+    <div class="hero-bg-pattern"></div>
+    <div class="hero-content">
+      <div class="hero-badge">🔥 Fresh & Authentic</div>
+      <h1 class="hero-title">Taste of India<br><span>Delivered Fresh</span></h1>
+      <p class="hero-subtitle">Authentic home-style Indian food — from buttery parathas to royal biryani, right at your doorstep.</p>
+
+      <div class="hero-search-bar">
+        <input type="text" placeholder="Search your favourite dish..." id="hero-search" oninput="document.getElementById('main-search').value=this.value; handleSearch({target:this}); showSearchSuggestions(this.value)">
+        <button onclick="navigateTo('menu')">Search 🔍</button>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-num" data-count="1500" data-suffix="+">0</div>
+          <div class="hero-stat-label">Happy Customers</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num" data-count="40" data-suffix="+">0</div>
+          <div class="hero-stat-label">Menu Items</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num" data-count="30" data-suffix=" min">0</div>
+          <div class="hero-stat-label">Avg Delivery</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num" data-count="4" data-suffix=".8 ⭐">0</div>
+          <div class="hero-stat-label">Rating</div>
+        </div>
+      </div>
+    </div>
+    <img class="hero-image"
+      src="https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=700&h=500&fit=crop"
+      alt="Delicious Indian Food"
+      onerror="this.style.display='none'">
+  </div>
+
+  <!-- Quick Category Filters -->
+  <div class="section-header">
+    <h2 class="section-title">What's on your mind?</h2>
+  </div>
+  <div class="category-filters">
+    <button class="cat-filter-btn active" onclick="filterByCategory('all', this)">
+      <span class="cat-filter-icon">🍽️</span> All Items
+    </button>
+    <button class="cat-filter-btn" onclick="filterByCategory('veg', this)">
+      <span class="cat-filter-icon">🟢</span> Veg
+    </button>
+    <button class="cat-filter-btn" onclick="filterByCategory('non-veg', this)">
+      <span class="cat-filter-icon">🔴</span> Non-Veg
+    </button>
+    <button class="cat-filter-btn" onclick="filterBySubcat('Paratha')">
+      <span class="cat-filter-icon">🫓</span> Paratha
+    </button>
+    <button class="cat-filter-btn" onclick="filterBySubcat('Chicken')">
+      <span class="cat-filter-icon">🍗</span> Chicken
+    </button>
+    <button class="cat-filter-btn" onclick="filterBySubcat('Momos')">
+      <span class="cat-filter-icon">🥟</span> Momos
+    </button>
+    <button class="cat-filter-btn" onclick="filterBySubcat('Rice')">
+      <span class="cat-filter-icon">🍚</span> Rice
+    </button>
+    <button class="cat-filter-btn" onclick="filterBySubcat('Mutton')">
+      <span class="cat-filter-icon">🍖</span> Mutton
+    </button>
+    <button class="cat-filter-btn" onclick="filterBySubcat('Egg')">
+      <span class="cat-filter-icon">🍳</span> Egg
+    </button>
+    <button class="cat-filter-btn" onclick="filterBySubcat('Vegetables')">
+      <span class="cat-filter-icon">🥬</span> Vegetables
+    </button>
+  </div>
+
+  <!-- Special Offers Banner -->
+  <div class="section-header">
+    <h2 class="section-title">Special Offers</h2>
+    <span class="section-see-all" onclick="navigateTo('menu')">See All →</span>
+  </div>
+  <div class="offers-banner">
+    <div class="offer-card" onclick="navigateTo('menu')">
+      <img src="https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=800&h=300&fit=crop" alt="Biryani Offer"
+        onerror="this.src='https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=800&h=300&fit=crop'">
+      <div class="offer-card-overlay">
+        <span class="offer-card-label">🔥 Today's Special</span>
+        <span class="offer-card-title">Royal Biryani Fest</span>
+        <span class="offer-card-discount">Up to 25% OFF</span>
+      </div>
+    </div>
+    <div class="offer-card" onclick="navigateTo('menu')">
+      <img src="https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=400&h=200&fit=crop" alt="Butter Chicken Offer"
+        onerror="this.src='https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400&h=200&fit=crop'">
+      <div class="offer-card-overlay">
+        <span class="offer-card-label">Use Code: WELCOME20</span>
+        <span class="offer-card-title">Butter Chicken</span>
+        <span class="offer-card-discount">20% OFF</span>
+      </div>
+    </div>
+    <div class="offer-card" onclick="navigateTo('menu')">
+      <img src="https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=400&h=200&fit=crop" alt="Momo Offer"
+        onerror="this.src='https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400&h=200&fit=crop'">
+      <div class="offer-card-overlay">
+        <span class="offer-card-label">Code: MOMO10</span>
+        <span class="offer-card-title">Momo Party Pack</span>
+        <span class="offer-card-discount">10% OFF</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Today's Special -->
+  <div class="section-header">
+    <h2 class="section-title">🌟 Today's Special</h2>
+    <span class="section-see-all" onclick="navigateTo('menu')">View All →</span>
+  </div>
+  <div class="horizontal-scroll-wrap">
+    <div class="horizontal-scroll" id="specials-grid"></div>
+  </div>
+
+  <!-- Popular Items -->
+  <div class="section-header">
+    <h2 class="section-title">🔥 Most Popular</h2>
+    <span class="section-see-all" onclick="navigateTo('menu')">See All →</span>
+  </div>
+  <div id="popular-items-grid" class="food-grid"></div>
+
+  <!-- Best Sellers -->
+  <div class="section-header" style="margin-top:16px">
+    <h2 class="section-title">⭐ Best Sellers</h2>
+    <span class="section-see-all" onclick="navigateTo('menu')">See All →</span>
+  </div>
+  <div id="bestseller-grid" class="food-grid" style="margin-bottom:24px"></div>
+
+  <!-- Combo Meals -->
+  <div class="section-header">
+    <h2 class="section-title">🎁 Combo Meals</h2>
+    <span class="section-see-all" onclick="navigateTo('menu')">View All →</span>
+  </div>
+  <div class="combo-grid" id="combo-grid"></div>
+
+  <!-- Coupons Info -->
+  <div style="padding:0 20px 20px;">
+    <div class="section-header" style="padding:0;margin-bottom:12px">
+      <h2 class="section-title">🎫 Available Coupons</h2>
+    </div>
+    <div id="coupons-list" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="brand-logo">
+          <span class="footer-brand-icon">🍛</span>
+          <span class="footer-brand-name">Indian Food My Home</span>
+        </div>
+        <p>Bringing the authentic taste of India to your doorstep. Fresh ingredients, traditional recipes, and pure love in every dish.</p>
+        <div class="footer-social">
+          <a href="#" class="social-btn">📘</a>
+          <a href="#" class="social-btn">📷</a>
+          <a href="#" class="social-btn">🐦</a>
+          <a href="https://wa.me/919876543210" class="social-btn" target="_blank">💬</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Quick Links</div>
+        <ul class="footer-links">
+          <li><a href="#" onclick="navigateTo('home')">Home</a></li>
+          <li><a href="#" onclick="navigateTo('menu')">Menu</a></li>
+          <li><a href="#" onclick="navigateTo('orders')">My Orders</a></li>
+          <li><a href="#" onclick="navigateTo('profile')">My Account</a></li>
+          <li><a href="pages/about.html">About Us</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Legal</div>
+        <ul class="footer-links">
+          <li><a href="pages/privacy.html">Privacy Policy</a></li>
+          <li><a href="pages/terms.html">Terms & Conditions</a></li>
+          <li><a href="pages/refund.html">Refund Policy</a></li>
+        </ul>
+        <div class="footer-col-title" style="margin-top:16px">Dashboard</div>
+        <ul class="footer-links">
+          <li><a href="pages/admin.html">Admin Dashboard</a></li>
+          <li><a href="pages/delivery.html">Delivery Login</a></li>
+        </ul>
+      </div>
+      <div class="footer-contact">
+        <div class="footer-col-title">Contact Us</div>
+        <p>📍 123 Food Street, Tasty Nagar, Delhi - 110001</p>
+        <p>📞 <a href="tel:+919988776655" style="color:inherit">+91 98765 43210</a></p>
+        <p>📧 <a href="mailto:hello@ifmh.in" style="color:inherit">hello@ifmh.in</a></p>
+        <p>⏰ Open: 8:00 AM – 11:00 PM (Daily)</p>
+        <a href="https://wa.me/919988776655" target="_blank" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:#25D366;color:white;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:700;text-decoration:none;">
+          💬 Chat on WhatsApp
+        </a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Indian Food My Home. All rights reserved.</span>
+      <span>Made with ❤️ for food lovers</span>
+    </div>
+  </footer>
+</section>
+
+<!-- ============================================================
+     PAGE: MENU
+     ============================================================ -->
+<section class="page-section" id="page-menu">
+  <div class="menu-header">
+    <h1>🍽️ Our Menu</h1>
+    <p>Fresh ingredients · Authentic recipes · Made with love</p>
+  </div>
+
+  <div class="menu-filter-bar">
+    <button class="menu-filter-btn active" data-filter="all" onclick="renderMenu('all', AppState.currentSearch)">All Items</button>
+    <button class="menu-filter-btn" data-filter="veg" onclick="renderMenu('veg', AppState.currentSearch)">🟢 Veg</button>
+    <button class="menu-filter-btn" data-filter="non-veg" onclick="renderMenu('non-veg', AppState.currentSearch)">🔴 Non-Veg</button>
+    <button class="menu-filter-btn" data-filter="paratha" onclick="filterMenuBySubcat('Paratha')">🫓 Paratha</button>
+    <button class="menu-filter-btn" data-filter="momos" onclick="filterMenuBySubcat('Momos')">🥟 Momos</button>
+    <button class="menu-filter-btn" data-filter="chicken" onclick="filterMenuBySubcat('Chicken')">🍗 Chicken</button>
+    <button class="menu-filter-btn" data-filter="mutton" onclick="filterMenuBySubcat('Mutton')">🍖 Mutton</button>
+    <button class="menu-filter-btn" data-filter="rice" onclick="filterMenuBySubcat('Rice')">🍚 Rice</button>
+    <button class="menu-filter-btn" data-filter="egg" onclick="filterMenuBySubcat('Egg')">🍳 Egg</button>
+    <button class="menu-filter-btn" data-filter="vegetables" onclick="filterMenuBySubcat('Vegetables')">🥬 Vegetables</button>
+  </div>
+
+  <div style="padding:16px 20px 8px;display:flex;gap:8px;align-items:center;">
+    <div style="flex:1;position:relative;">
+      <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none;">🔍</span>
+      <input type="text" id="menu-search" placeholder="Search in menu..."
+        style="width:100%;padding:10px 12px 10px 40px;border:2px solid #E0E0E0;border-radius:999px;font-size:14px;outline:none;font-family:inherit;"
+        oninput="renderMenu(AppState.currentFilter, this.value)"
+        onfocus="this.style.borderColor='#FF6B35'" onblur="this.style.borderColor='#E0E0E0'">
+    </div>
+    <span id="menu-count" style="font-size:13px;color:#888;white-space:nowrap;flex-shrink:0;"></span>
+  </div>
+
+  <div id="menu-items-container"></div>
+</section>
+
+<!-- ============================================================
+     PAGE: CART
+     ============================================================ -->
+<section class="page-section" id="page-cart">
+  <div class="cart-header">
+    <h1>🛒 Your Cart</h1>
+  </div>
+
+  <div class="cart-layout">
+    <div class="cart-items-col">
+      <div id="cart-items-container"></div>
+    </div>
+    <div class="cart-summary-col">
+      <div class="cart-summary-card">
+        <div class="cart-summary-title">Order Summary</div>
+
+        <div class="cart-summary-row">
+          <span>Subtotal</span>
+          <span id="cart-subtotal">₹0</span>
+        </div>
+        <div class="cart-summary-row">
+          <span>Delivery Charge</span>
+          <span id="cart-delivery">₹40</span>
+        </div>
+        <div class="cart-summary-row">
+          <span>GST (5%)</span>
+          <span id="cart-gst">₹0</span>
+        </div>
+        <div class="cart-summary-row discount">
+          <span>Discount</span>
+          <span id="cart-discount">₹0</span>
+        </div>
+        <div class="cart-summary-row total">
+          <span>Total</span>
+          <span id="cart-total">₹0</span>
+        </div>
+
+        <div class="delivery-note">
+          🎉 Free delivery on orders above ₹500!
+        </div>
+
+        <div class="coupon-row">
+          <input type="text" id="coupon-input" placeholder="COUPON CODE">
+          <button class="coupon-apply-btn" onclick="applyCoupon()">Apply</button>
+        </div>
+        <div id="coupon-status" style="font-size:12px;margin-bottom:12px;"></div>
+
+        <button class="checkout-btn" onclick="document.getElementById('payment-modal').classList.add('active')">
+          Proceed to Pay — <span id="cart-total-display">₹0</span>
+        </button>
+
+        <div style="text-align:center;margin-top:10px;">
+          <button onclick="navigateTo('menu')" style="font-size:13px;color:#FF6B35;font-weight:600;background:none;border:none;cursor:pointer;">
+            + Add More Items
+          </button>
+        </div>
+      </div>
+
+      <!-- Available Coupons -->
+      <div class="cart-summary-card" style="margin-top:16px;">
+        <div class="cart-summary-title" style="font-size:15px;">🎫 Available Coupons</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="background:#FFF8F0;border:1px dashed #FF6B35;border-radius:8px;padding:10px;display:flex;justify-content:space-between;align-items:center;">
+            <div><strong style="color:#FF6B35;">WELCOME20</strong><div style="font-size:11px;color:#888;">20% off on first order</div></div>
+            <button onclick="document.getElementById('coupon-input').value='WELCOME20';applyCoupon();" style="font-size:12px;color:#FF6B35;font-weight:700;background:white;border:1px solid #FF6B35;padding:4px 10px;border-radius:6px;cursor:pointer;">Apply</button>
+          </div>
+          <div style="background:#FFF8F0;border:1px dashed #FF6B35;border-radius:8px;padding:10px;display:flex;justify-content:space-between;align-items:center;">
+            <div><strong style="color:#FF6B35;">IFMH50</strong><div style="font-size:11px;color:#888;">₹50 off above ₹300</div></div>
+            <button onclick="document.getElementById('coupon-input').value='IFMH50';applyCoupon();" style="font-size:12px;color:#FF6B35;font-weight:700;background:white;border:1px solid #FF6B35;padding:4px 10px;border-radius:6px;cursor:pointer;">Apply</button>
+          </div>
+          <div style="background:#FFF8F0;border:1px dashed #FF6B35;border-radius:8px;padding:10px;display:flex;justify-content:space-between;align-items:center;">
+            <div><strong style="color:#FF6B35;">FEAST100</strong><div style="font-size:11px;color:#888;">₹100 off above ₹500</div></div>
+            <button onclick="document.getElementById('coupon-input').value='FEAST100';applyCoupon();" style="font-size:12px;color:#FF6B35;font-weight:700;background:white;border:1px solid #FF6B35;padding:4px 10px;border-radius:6px;cursor:pointer;">Apply</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PAGE: ORDERS
+     ============================================================ -->
+<section class="page-section" id="page-orders">
+  <div style="background:linear-gradient(135deg,#2D6A4F,#52B788);padding:24px 20px;color:white;margin-bottom:20px;">
+    <h1 style="font-size:26px;font-weight:900;">📦 My Orders</h1>
+    <p style="opacity:0.8;font-size:14px;">Track your orders in real-time</p>
+  </div>
+
+  <!-- Live Tracking Map Section -->
+  <div id="order-track-map-wrap" style="display:none;margin:0 20px 16px;">
+    <div class="order-track-map-section">
+      <div class="track-map-header">
+        <span>🗺️ Live Delivery Tracking</span>
+        <span id="delivery-boy-status" style="font-size:11px;opacity:0.85;">Waiting for delivery boy…</span>
+      </div>
+      <div id="order-track-map"></div>
+      <div class="delivery-boy-status" id="delivery-boy-status-bar">
+        📡 Map will show delivery boy's live location once your order is out for delivery.
+      </div>
+    </div>
+  </div>
+
+  <div id="orders-container" style="padding:0 20px;"></div>
+</section>
+
+<!-- ============================================================
+     PAGE: PROFILE
+     ============================================================ -->
+<section class="page-section" id="page-profile">
+  <div style="background:linear-gradient(135deg,var(--primary),var(--primary-dark));padding:24px 20px;color:white;margin-bottom:20px;">
+    <h1 style="font-size:26px;font-weight:900;">👤 My Account</h1>
+  </div>
+  <div id="profile-container"></div>
+</section>
+
+<!-- ============================================================
+     PAGE: WISHLIST
+     ============================================================ -->
+<section class="page-section" id="page-wishlist">
+  <div style="background:linear-gradient(135deg,#E91E63,#C2185B);padding:24px 20px;color:white;margin-bottom:20px;">
+    <h1 style="font-size:26px;font-weight:900;">❤️ My Wishlist</h1>
+  </div>
+  <div id="wishlist-container" style="padding:0 20px;"></div>
+</section>
+
+<!-- ============================================================
+     MODALS
+     ============================================================ -->
+
+<!-- Login Modal -->
+<div class="modal-backdrop" id="login-modal">
+  <div class="modal-sheet">
+    <div class="modal-drag-handle"></div>
+    <div class="modal-header">
+      <span class="modal-title">Welcome Back! 👋</span>
+      <button class="modal-close" onclick="hideLoginModal()">✕</button>
+    </div>
+    <form onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" id="login-email" class="form-input" placeholder="you@example.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="login-password" class="form-input" placeholder="Enter password" required>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%;margin-top:8px;justify-content:center;">Login →</button>
+    </form>
+    <p style="text-align:center;margin-top:16px;font-size:14px;color:#888;">
+      New here? <button onclick="showSignupModal()" style="color:var(--primary);font-weight:700;cursor:pointer;background:none;border:none;">Create Account</button>
+    </p>
+    <p style="text-align:center;margin-top:8px;font-size:12px;color:#aaa;">
+      Admin? <a href="pages/admin.html" style="color:var(--secondary);font-weight:600;">Admin Dashboard</a> |
+      Delivery? <a href="pages/delivery.html" style="color:var(--secondary);font-weight:600;">Delivery Login</a>
+    </p>
+  </div>
+</div>
+
+<!-- Signup Modal -->
+<div class="modal-backdrop" id="signup-modal">
+  <div class="modal-sheet">
+    <div class="modal-drag-handle"></div>
+    <div class="modal-header">
+      <span class="modal-title">Create Account 🎉</span>
+      <button class="modal-close" onclick="hideSignupModal()">✕</button>
+    </div>
+    <form onsubmit="handleSignup(event)">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" id="signup-name" class="form-input" placeholder="Your name" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" id="signup-email" class="form-input" placeholder="you@example.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input type="tel" id="signup-phone" class="form-input" placeholder="+91 XXXXX XXXXX" pattern="[0-9]{10}" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="signup-password" class="form-input" placeholder="Minimum 6 characters" minlength="6" required>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%;margin-top:8px;justify-content:center;">Sign Up 🚀</button>
+    </form>
+    <p style="text-align:center;margin-top:16px;font-size:14px;color:#888;">
+      Already have an account? <button onclick="hideSignupModal();showLoginModal();" style="color:var(--primary);font-weight:700;cursor:pointer;background:none;border:none;">Login</button>
+    </p>
+  </div>
+</div>
+
+<!-- Address Modal -->
+<div class="modal-backdrop" id="address-modal">
+  <div class="modal-sheet">
+    <div class="modal-drag-handle"></div>
+    <div class="modal-header">
+      <span class="modal-title">Add Address 📍</span>
+      <button class="modal-close" onclick="hideAddressModal()">✕</button>
+    </div>
+    <form onsubmit="saveAddress(event)">
+      <div class="form-group">
+        <!-- Detect GPS Location Button -->
+        <button type="button" id="detect-location-btn"
+          class="detect-location-btn"
+          onclick="LocationTracker.detectCustomerLocation()">
+          📍 Detect My Current Location (GPS)
+        </button>
+        <div id="location-detect-status" class="location-status location-status-idle">
+          Click above to auto-fill your address using GPS.
+        </div>
+        <!-- Map shows here after detection -->
+        <div class="address-map-container" id="address-map-wrap">
+          <div class="map-hint">📌 Drag the pin to adjust your exact delivery location</div>
+          <div id="address-map"></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Label (Home/Work/Other)</label>
+        <input type="text" id="addr-label" class="form-input" placeholder="e.g. Home, Work" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Address Line</label>
+        <textarea id="addr-line1" class="form-input" placeholder="House/Flat no, Street, Area" required style="resize:vertical;min-height:80px;"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">City</label>
+        <input type="text" id="addr-city" class="form-input" placeholder="City" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">PIN Code</label>
+        <input type="text" id="addr-pin" class="form-input" placeholder="6-digit PIN" pattern="[0-9]{6}" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contact Phone</label>
+        <input type="tel" id="addr-phone" class="form-input" placeholder="10-digit number" required>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%;justify-content:center;">Save Address</button>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal-backdrop" id="edit-profile-modal">
+  <div class="modal-sheet">
+    <div class="modal-drag-handle"></div>
+    <div class="modal-header">
+      <span class="modal-title">Edit Profile ✏️</span>
+      <button class="modal-close" onclick="document.getElementById('edit-profile-modal').classList.remove('active')">✕</button>
+    </div>
+    <form onsubmit="saveProfile(event)">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" id="edit-name" class="form-input" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input type="tel" id="edit-phone" class="form-input">
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%;justify-content:center;">Save Changes</button>
+    </form>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<div class="modal-backdrop" id="payment-modal">
+  <div class="modal-sheet">
+    <div class="modal-drag-handle"></div>
+    <div class="modal-header">
+      <span class="modal-title">Choose Payment 💳</span>
+      <button class="modal-close" onclick="document.getElementById('payment-modal').classList.remove('active'); document.querySelectorAll('.pay-method-btn').forEach(b=>b.classList.remove('pay-selected')); document.getElementById('pay-confirm-btn').style.display='none'; selectedPayMethod=null;">✕</button>
+    </div>
+
+    <div style="background:var(--cream);border-radius:12px;padding:14px;margin-bottom:20px;display:flex;justify-content:space-between;">
+      <span style="font-size:14px;color:#888;">Total Amount</span>
+      <span style="font-size:20px;font-weight:900;color:var(--primary);" id="pay-modal-total">₹0</span>
+    </div>
+
+    <h3 class="pay-section-heading">💳 Online Payment</h3>
+
+    <div class="payment-methods">
+
+      <!-- UPI -->
+      <button class="pay-method-btn" id="pay-btn-upi" onclick="selectPayment('upi')">
+        <span class="pay-logo-wrap">
+          <svg width="48" height="28" viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="60" rx="8" fill="#fff"/>
+            <!-- UPI wordmark colours: green + orange -->
+            <text x="6" y="44" font-family="Arial Black,Arial" font-weight="900" font-size="38" fill="#097939">U</text>
+            <text x="38" y="44" font-family="Arial Black,Arial" font-weight="900" font-size="38" fill="#ed752e">P</text>
+            <text x="70" y="44" font-family="Arial Black,Arial" font-weight="900" font-size="38" fill="#097939">I</text>
+            <circle cx="104" cy="30" r="10" fill="#ed752e"/>
+            <polygon points="104,20 112,30 104,40 96,30" fill="#fff"/>
+          </svg>
+        </span>
+        <span class="pay-label">UPI</span>
+      </button>
+
+      <!-- Google Pay -->
+      <button class="pay-method-btn" id="pay-btn-gpay" onclick="selectPayment('gpay')">
+        <span class="pay-logo-wrap">
+          <svg width="48" height="28" viewBox="0 0 120 54" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="54" rx="8" fill="#fff"/>
+            <!-- G icon -->
+            <circle cx="27" cy="27" r="20" fill="#fff"/>
+            <path d="M27 13a14 14 0 1 0 9.9 23.9l-3-3A10 10 0 1 1 27 17v6h-5v4h9V14.3A14 14 0 0 0 27 13z" fill="#4285F4"/>
+            <path d="M38 27h-2v-4h-9v4H15.1A14 14 0 0 0 27 41a14 14 0 0 0 9.9-4.1L34 34a10 10 0 0 1-7 2.8 10 10 0 0 1-9.4-6.8H38z" fill="#34A853"/>
+            <path d="M15.1 27H13a14 14 0 0 0 .9 5H27v-5z" fill="#FBBC05"/>
+            <path d="M38.9 22H38v5H27v-5H13.9a14 14 0 0 1 2.2-5H36.7a14 14 0 0 1 2.2 5z" fill="#EA4335"/>
+            <!-- Pay text -->
+            <text x="52" y="34" font-family="Arial,sans-serif" font-weight="700" font-size="18" fill="#5F6368">Pay</text>
+          </svg>
+        </span>
+        <span class="pay-label">Google Pay</span>
+      </button>
+
+      <!-- PhonePe -->
+      <button class="pay-method-btn" id="pay-btn-phonepe" onclick="selectPayment('phonepe')">
+        <span class="pay-logo-wrap">
+          <svg width="48" height="28" viewBox="0 0 120 54" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="54" rx="8" fill="#5f259f"/>
+            <!-- Phone icon -->
+            <rect x="12" y="10" width="22" height="34" rx="4" fill="#fff"/>
+            <rect x="15" y="13" width="16" height="22" rx="2" fill="#5f259f"/>
+            <circle cx="23" cy="39" r="2" fill="#5f259f"/>
+            <!-- Pe text -->
+            <text x="40" y="37" font-family="Arial Black,Arial" font-weight="900" font-size="22" fill="#fff">Pe</text>
+          </svg>
+        </span>
+        <span class="pay-label">PhonePe</span>
+      </button>
+
+      <!-- Paytm -->
+      <button class="pay-method-btn" id="pay-btn-paytm" onclick="selectPayment('paytm')">
+        <span class="pay-logo-wrap">
+          <svg width="48" height="28" viewBox="0 0 120 54" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="54" rx="8" fill="#002970"/>
+            <!-- Paytm P circle -->
+            <circle cx="27" cy="27" r="18" fill="#00BAF2"/>
+            <text x="20" y="34" font-family="Arial Black,Arial" font-weight="900" font-size="22" fill="#fff">P</text>
+            <!-- aytm text -->
+            <text x="50" y="34" font-family="Arial Black,Arial" font-weight="900" font-size="17" fill="#fff">aytm</text>
+          </svg>
+        </span>
+        <span class="pay-label">Paytm</span>
+      </button>
+
+      <!-- Cash on Delivery -->
+      <button class="pay-method-btn pay-cod" id="pay-btn-cod" onclick="selectPayment('cod')">
+        <span class="pay-logo-wrap">
+          <svg width="48" height="28" viewBox="0 0 80 54" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="12" width="72" height="42" rx="6" fill="#fff" stroke="#2D6A4F" stroke-width="3"/>
+            <rect x="4" y="20" width="72" height="10" fill="#2D6A4F"/>
+            <rect x="14" y="38" width="20" height="6" rx="2" fill="#C8E6C9"/>
+            <circle cx="58" cy="41" r="6" fill="#FFC107" stroke="#fff" stroke-width="2"/>
+          </svg>
+        </span>
+        <span class="pay-label">Cash on Delivery</span>
+        <span class="pay-cod-note">Pay when delivered</span>
+      </button>
+
+    </div>
+
+    <!-- Confirm Pay button (hidden until selection) -->
+    <button class="pay-confirm-btn" id="pay-confirm-btn" onclick="confirmSelectedPayment()" style="display:none;">
+      Pay Now 🔒
+    </button>
+
+    <p class="pay-secure-note">🔒 100% Secure & Encrypted Payment</p>
+  </div>
+</div>
+
+<!-- Online Payment Modal -->
+<div class="modal-backdrop modal-center" id="online-payment-modal">
+  <div class="modal-sheet" style="border-radius:24px;max-height:90vh;">
+    <div class="modal-header">
+      <span class="modal-title">Complete Payment</span>
+      <button class="modal-close" onclick="document.getElementById('online-payment-modal').classList.remove('active')">✕</button>
+    </div>
+    <div id="online-pay-content"></div>
+  </div>
+</div>
+
+<!-- Order Success Modal -->
+<div class="modal-backdrop modal-center" id="order-success-modal">
+  <div class="modal-sheet" style="border-radius:24px;">
+    <div class="order-success-content">
+      <div class="success-animation">🎉</div>
+      <h2 class="success-title">Order Placed!</h2>
+      <p class="success-subtitle">Your delicious food is being prepared 🍳</p>
+      <div class="success-details">
+        <div class="success-detail-row">
+          <span>Order ID</span>
+          <strong id="success-order-id"></strong>
+        </div>
+        <div class="success-detail-row">
+          <span>Amount Paid</span>
+          <strong id="success-total"></strong>
+        </div>
+        <div class="success-detail-row">
+          <span>Estimated Delivery</span>
+          <strong id="success-delivery-time"></strong>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;">
+        <button class="btn-secondary" style="flex:1;" onclick="document.getElementById('order-success-modal').classList.remove('active');navigateTo('home')">Back to Home</button>
+        <button class="btn-primary" style="flex:1;justify-content:center;" onclick="document.getElementById('order-success-modal').classList.remove('active');navigateTo('orders')">Track Order →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WhatsApp Float Button -->
+<a href="https://wa.me/919876543210?text=Hi%20I%20want%20to%20order%20food" target="_blank" class="whatsapp-float" title="Chat on WhatsApp">💬</a>
+
+<!-- ============================================================
+     SCRIPTS
+     ============================================================ -->
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/location.js"></script>
+<script>
+  // ---- Extra home-page helpers ----
+  function filterByCategory(type, btn) {
+    document.querySelectorAll('.cat-filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    navigateTo('menu');
+    renderMenu(type === 'all' ? 'all' : type === 'veg' ? 'veg' : 'non-veg');
+  }
+
+  function filterBySubcat(subcat) {
+    navigateTo('menu');
+    const items = ALL_FOOD_ITEMS.filter(i => i.subcategory === subcat);
+    const container = document.getElementById('menu-items-container');
+    if (!container) return;
+    container.innerHTML = `
+      <div class="menu-section">
+        <h2 class="menu-section-title"><span class="section-line"></span>${subcat} <span class="section-count">(${items.length} items)</span></h2>
+        <div class="food-grid">${items.map(i => createFoodCard(i)).join('')}</div>
+      </div>`;
+  }
+
+  function filterMenuBySubcat(subcat) {
+    const items = ALL_FOOD_ITEMS.filter(i => i.subcategory === subcat);
+    const container = document.getElementById('menu-items-container');
+    if (!container) return;
+    container.innerHTML = `
+      <div class="menu-section">
+        <h2 class="menu-section-title"><span class="section-line"></span>${subcat} <span class="section-count">(${items.length} items)</span></h2>
+        <div class="food-grid">${items.map(i => createFoodCard(i)).join('')}</div>
+      </div>`;
+    document.querySelectorAll('.menu-filter-btn').forEach(b => b.classList.remove('active'));
+  }
+
+  // Render combos on home page
+  function renderCombos() {
+    const grid = document.getElementById('combo-grid');
+    if (!grid) return;
+    grid.innerHTML = COMBO_MEALS.map(combo => `
+      <div class="combo-card">
+        <div class="combo-card-img-wrap">
+          <img src="${combo.image}" alt="${combo.name}" loading="lazy"
+            onerror="this.src='https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400&h=250&fit=crop'">
+          <span class="combo-badge">-${combo.discount}% OFF</span>
+        </div>
+        <div class="combo-card-body">
+          <h3 class="combo-name">${combo.name}</h3>
+          <p class="combo-desc">${combo.description}</p>
+          <div class="combo-items">
+            ${combo.items.map(i => `<span class="combo-item-chip">${i}</span>`).join('')}
+          </div>
+          <div class="combo-footer">
+            <div>
+              <span class="combo-price">₹${combo.price}</span>
+              <span class="combo-original-price">₹${combo.originalPrice}</span>
+              <div class="combo-serves">${combo.serves}</div>
+            </div>
+            <button class="btn-add-cart" onclick="addComboToCart('${combo.id}')">Add Combo 🛒</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  function addComboToCart(comboId) {
+    const combo = COMBO_MEALS.find(c => c.id === comboId);
+    if (!combo) return;
+    const fakeItem = {
+      id: combo.id, name: combo.name, category: 'Combo', subcategory: 'Combo Meal',
+      price: combo.price, description: combo.description, image: combo.image, qty: 1
+    };
+    const existing = AppState.cart.find(c => c.id === comboId);
+    if (existing) { existing.qty += 1; }
+    else { AppState.cart.push(fakeItem); }
+    saveState();
+    showNotification(`${combo.name} added to cart! 🛒`, 'success');
+  }
+
+  // Render coupons on home page
+  function renderCoupons() {
+    const list = document.getElementById('coupons-list');
+    if (!list) return;
+    list.innerHTML = Object.entries(COUPONS).map(([code, info]) => `
+      <div style="background:white;border:2px dashed var(--primary);border-radius:12px;padding:12px 16px;min-width:200px;max-width:250px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+          <strong style="color:var(--primary);font-size:15px;">${code}</strong>
+          <button onclick="navigator.clipboard.writeText('${code}');showNotification('Coupon copied! 📋','success');" style="font-size:11px;color:var(--primary);border:1px solid var(--primary);background:none;padding:2px 8px;border-radius:6px;cursor:pointer;font-weight:700;">Copy</button>
+        </div>
+        <p style="font-size:12px;color:#666;margin:0;">${info.description}</p>
+        <p style="font-size:11px;color:#aaa;margin-top:4px;">Min. order ₹${info.minOrder}</p>
+      </div>`).join('');
+  }
+
+  // Update payment modal total when opened
+  document.getElementById('payment-modal').addEventListener('transitionend', () => {});
+  document.getElementById('payment-modal')?.addEventListener('click', (e) => {
+    if (e.target === document.getElementById('payment-modal')) {
+      const totalEl = document.getElementById('cart-total');
+      if (totalEl) document.getElementById('pay-modal-total').textContent = totalEl.textContent;
+    }
+  });
+
+  // ── Payment selection logic ──────────────────────────────
+  let selectedPayMethod = null;
+
+  function selectPayment(method) {
+    selectedPayMethod = method;
+
+    // Remove selected from all buttons
+    document.querySelectorAll('.pay-method-btn').forEach(btn => {
+      btn.classList.remove('pay-selected');
+    });
+
+    // Add selected to clicked button
+    const btn = document.getElementById('pay-btn-' + method);
+    if (btn) btn.classList.add('pay-selected');
+
+    // Update confirm button
+    const confirmBtn = document.getElementById('pay-confirm-btn');
+    const names = { upi:'UPI', gpay:'Google Pay', phonepe:'PhonePe', paytm:'Paytm', cod:'Cash on Delivery' };
+    confirmBtn.textContent = method === 'cod'
+      ? '✅ Confirm Cash on Delivery'
+      : '🔒 Pay via ' + (names[method] || method);
+    confirmBtn.style.display = 'block';
+
+    // For COD — confirm immediately on button click
+    if (method === 'cod') {
+      confirmBtn.style.background = 'linear-gradient(135deg,#2D6A4F,#52B788)';
+    } else {
+      confirmBtn.style.background = 'linear-gradient(135deg,#FF6B35,#E85520)';
+    }
+  }
+
+  function confirmSelectedPayment() {
+    if (!selectedPayMethod) { showNotification('Please select a payment method', 'error'); return; }
+    initiatePayment(selectedPayMethod);
+  }
+
+  // Intercept checkout btn to update total
+  document.querySelector('.checkout-btn')?.addEventListener('click', () => {
+    const total = document.getElementById('cart-total')?.textContent || '₹0';
+    document.getElementById('pay-modal-total').textContent = total;
+  });
+
+  // Init extra renders
+  window.addEventListener('load', () => {
+    renderCombos();
+    renderCoupons();
+  });
+</script>
+</body>
+</html>
