@@ -1,0 +1,238 @@
+/* ============================================================
+   Delivery Dashboard + Location Tracking Styles
+   ============================================================ */
+
+/* ── Delivery Cards ── */
+.db-card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  border: 1px solid rgba(0,0,0,0.04);
+}
+
+.db-card-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1A1A2E;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #F0F0F0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── Order Row ── */
+.db-order-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #F7F3EF;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: background 0.18s, transform 0.18s;
+  border: 1.5px solid transparent;
+}
+
+.db-order-row:hover {
+  background: #FFF0E8;
+  border-color: #FF6B35;
+  transform: translateX(3px);
+}
+
+/* ── Status Pills ── */
+.db-status-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 11px;
+  border-radius: 999px;
+  text-transform: capitalize;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.status-confirmed       { background:#E8F5E9; color:#2E7D32; }
+.status-preparing       { background:#FFF3E0; color:#E65100; }
+.status-ready           { background:#F3E5F5; color:#6A1B9A; }
+.status-out_for_delivery{ background:#FFF8E1; color:#F57F17; }
+.status-delivered       { background:#E8F5E9; color:#1B5E20; }
+
+/* ── Detail Rows ── */
+.db-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.5px;
+  padding: 8px 0;
+  border-bottom: 1px solid #F5F5F5;
+  gap: 12px;
+}
+
+.db-detail-row span:first-child {
+  color: #888;
+  font-weight: 600;
+  min-width: 80px;
+  flex-shrink: 0;
+}
+
+/* ── Buttons ── */
+.db-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 20px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  text-decoration: none;
+  transition: transform 0.18s, box-shadow 0.18s, opacity 0.18s;
+  white-space: nowrap;
+}
+
+.db-btn:hover { transform: translateY(-2px); opacity: 0.92; }
+
+.db-btn-green {
+  background: linear-gradient(135deg, #2D6A4F, #52B788);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(45,106,79,0.3);
+}
+
+.db-btn-outline {
+  background: #fff;
+  color: #2D6A4F;
+  border: 2px solid #2D6A4F;
+}
+
+/* ── Location Status ── */
+.location-status {
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+.location-status-idle    { background:#F5F5F5; color:#888; }
+.location-status-loading { background:#E3F2FD; color:#1565C0; }
+.location-status-success { background:#E8F5E9; color:#2E7D32; }
+.location-status-error   { background:#FFEBEE; color:#C62828; }
+
+/* ============================================================
+   Location UI inside index.html (Address modal + Order page)
+   ============================================================ */
+
+/* Detect Location Button */
+.detect-location-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  background: linear-gradient(135deg, #2D6A4F, #52B788);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.18s, box-shadow 0.18s;
+  box-shadow: 0 4px 14px rgba(45,106,79,0.3);
+  width: 100%;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.detect-location-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(45,106,79,0.4);
+}
+
+.detect-location-btn:disabled {
+  opacity: 0.65;
+  transform: none;
+  cursor: not-allowed;
+}
+
+/* Map container inside address modal */
+.address-map-container {
+  margin-top: 14px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid #E0E0E0;
+  display: none;
+}
+
+.address-map-container .map-hint {
+  background: #F0F7FF;
+  color: #1565C0;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 7px 12px;
+  text-align: center;
+  border-bottom: 1px solid #BBDEFB;
+}
+
+#address-map {
+  height: 220px;
+  width: 100%;
+}
+
+/* ── Order Tracking Map (Customer view) ── */
+.order-track-map-section {
+  margin-top: 16px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid #E0E0E0;
+}
+
+.track-map-header {
+  background: linear-gradient(135deg, #2D6A4F, #52B788);
+  color: #fff;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#order-track-map {
+  height: 260px;
+  width: 100%;
+}
+
+.delivery-boy-status {
+  background: #F0F7F4;
+  border-top: 1px solid #C8E6C9;
+  padding: 10px 16px;
+  font-size: 12.5px;
+  color: #2D6A4F;
+  font-weight: 600;
+}
+
+/* ── Leaflet override — fix z-index inside modals ── */
+.leaflet-pane,
+.leaflet-top,
+.leaflet-bottom {
+  z-index: 400 !important;
+}
+
+.leaflet-control {
+  z-index: 400 !important;
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .db-card   { padding: 15px; }
+  #address-map, #order-track-map { height: 180px; }
+  #db-live-map { height: 180px !important; }
+}

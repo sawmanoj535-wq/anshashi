@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delivery Dashboard | Indian Food My Home</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/delivery.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body style="padding-bottom:0;background:#F0F2F5;">
+
+<!-- ── LOGIN SCREEN ──────────────────────────────────────── -->
+<div id="db-login-screen" style="min-height:100vh;background:linear-gradient(135deg,#1A1A2E,#2D6A4F);display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:24px;padding:36px 28px;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+    <div style="text-align:center;margin-bottom:28px;">
+      <div style="font-size:52px;margin-bottom:8px;">🛵</div>
+      <h2 style="font-size:22px;font-weight:900;color:#1A1A2E;">Delivery Login</h2>
+      <p style="color:#888;font-size:13px;margin-top:4px;">Indian Food My Home</p>
+    </div>
+    <div style="margin-bottom:14px;">
+      <label style="font-size:12px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:6px;">Email</label>
+      <input id="db-email" type="email" placeholder="delivery@ifmh.com"
+        style="width:100%;padding:12px 14px;border:2px solid #E0E0E0;border-radius:10px;font-size:14px;font-family:inherit;outline:none;"
+        onfocus="this.style.borderColor='#2D6A4F'" onblur="this.style.borderColor='#E0E0E0'">
+    </div>
+    <div style="margin-bottom:20px;">
+      <label style="font-size:12px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:6px;">Password</label>
+      <input id="db-password" type="password" placeholder="••••••••"
+        style="width:100%;padding:12px 14px;border:2px solid #E0E0E0;border-radius:10px;font-size:14px;font-family:inherit;outline:none;"
+        onfocus="this.style.borderColor='#2D6A4F'" onblur="this.style.borderColor='#E0E0E0'"
+        onkeydown="if(event.key==='Enter')dbLogin()">
+    </div>
+    <button onclick="dbLogin()" style="width:100%;padding:14px;background:linear-gradient(135deg,#2D6A4F,#52B788);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;">
+      Login 🔐
+    </button>
+    <p id="db-login-error" style="color:#E53935;font-size:12px;text-align:center;margin-top:10px;display:none;"></p>
+    <p style="text-align:center;margin-top:16px;font-size:12px;color:#aaa;">
+      Demo: ravi@ifmh.com / delivery123
+    </p>
+    <a href="../index.html" style="display:block;text-align:center;margin-top:12px;font-size:13px;color:#2D6A4F;font-weight:600;">← Back to Website</a>
+  </div>
+</div>
+
+<!-- ── DASHBOARD ─────────────────────────────────────────── -->
+<div id="db-dashboard" style="display:none;">
+
+  <!-- Top Bar -->
+  <div style="background:linear-gradient(135deg,#2D6A4F,#52B788);padding:16px 20px;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,0.15);">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:28px;">🛵</span>
+      <div>
+        <div id="db-welcome" style="font-size:15px;font-weight:800;color:#fff;">Hello, Rider!</div>
+        <div id="db-status-badge" style="font-size:11px;color:rgba(255,255,255,0.75);font-weight:600;">● Available</div>
+      </div>
+    </div>
+    <button onclick="dbLogout()" style="background:rgba(255,255,255,0.15);border:none;color:#fff;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Logout</button>
+  </div>
+
+  <div style="padding:20px;max-width:600px;margin:0 auto;">
+
+    <!-- Live Location Card -->
+    <div class="db-card">
+      <h3 class="db-card-title">📍 Live Location Sharing</h3>
+
+      <div id="db-location-status" class="location-status location-status-idle">
+        Press the button to start sharing your location.
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+        <button id="db-share-location-btn" class="db-btn db-btn-green" onclick="toggleLocationSharing()">
+          📍 Share My Location
+        </button>
+        <button class="db-btn db-btn-outline" onclick="LocationTracker.loadLeaflet(() => showDbMap())">
+          🗺️ Open Map
+        </button>
+      </div>
+
+      <!-- Delivery Boy's own map -->
+      <div id="db-map-wrap" style="display:none;margin-top:14px;border-radius:14px;overflow:hidden;height:220px;border:2px solid #E0E0E0;">
+        <div id="db-live-map" style="height:100%;width:100%;"></div>
+      </div>
+    </div>
+
+    <!-- Active Orders -->
+    <div class="db-card">
+      <h3 class="db-card-title">📦 My Assigned Orders</h3>
+      <div id="db-orders-list">
+        <p style="color:#aaa;text-align:center;padding:20px;font-size:13px;">No orders assigned yet.</p>
+      </div>
+    </div>
+
+    <!-- Order Detail (shows when order selected) -->
+    <div class="db-card" id="db-order-detail" style="display:none;">
+      <h3 class="db-card-title">🧾 Order Details</h3>
+      <div id="db-order-detail-content"></div>
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;" id="db-order-actions"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── SCRIPTS ───────────────────────────────────────────── -->
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/location.js"></script>
+<script>
+  let currentBoy  = null;
+  let isSharing   = false;
+
+  // ── Login ────────────────────────────────────────────────
+  function dbLogin() {
+    const email = document.getElementById('db-email').value.trim();
+    const pwd   = document.getElementById('db-password').value.trim();
+    const errEl = document.getElementById('db-login-error');
+
+    const boys = JSON.parse(localStorage.getItem('ifmh_delivery_boys') || JSON.stringify([
+      { id:'db001',name:'Ravi Kumar', phone:'9876543210',email:'ravi@ifmh.com',  password:'delivery123',status:'available',currentOrder:null,location:null },
+      { id:'db002',name:'Amit Singh', phone:'9876543211',email:'amit@ifmh.com',  password:'delivery123',status:'available',currentOrder:null,location:null },
+      { id:'db003',name:'Suresh Yadav',phone:'9876543212',email:'suresh@ifmh.com',password:'delivery123',status:'available',currentOrder:null,location:null }
+    ]));
+
+    const boy = boys.find(b => b.email === email && b.password === pwd);
+    if (!boy) {
+      errEl.textContent = '❌ Wrong email or password.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    currentBoy = boy;
+    localStorage.setItem('ifmh_delivery_session', JSON.stringify(boy));
+    errEl.style.display = 'none';
+    document.getElementById('db-login-screen').style.display  = 'none';
+    document.getElementById('db-dashboard').style.display = 'block';
+    document.getElementById('db-welcome').textContent = `Hello, ${boy.name}! 👋`;
+    loadDbOrders();
+  }
+
+  function dbLogout() {
+    if (isSharing) stopSharing();
+    localStorage.removeItem('ifmh_delivery_session');
+    document.getElementById('db-login-screen').style.display  = 'flex';
+    document.getElementById('db-dashboard').style.display = 'none';
+    currentBoy = null;
+  }
+
+  // Auto-login if session exists
+  window.addEventListener('load', () => {
+    const session = JSON.parse(localStorage.getItem('ifmh_delivery_session') || 'null');
+    if (session) {
+      currentBoy = session;
+      document.getElementById('db-login-screen').style.display  = 'none';
+      document.getElementById('db-dashboard').style.display = 'block';
+      document.getElementById('db-welcome').textContent = `Hello, ${session.name}! 👋`;
+      loadDbOrders();
+    }
+  });
+
+  // ── Load orders ──────────────────────────────────────────
+  function loadDbOrders() {
+    if (!currentBoy) return;
+    const orders = JSON.parse(localStorage.getItem('ifmh_orders') || '[]');
+    const mine = orders.filter(o =>
+      o.deliveryBoy && o.deliveryBoy.id === currentBoy.id &&
+      o.status !== 'delivered' && o.status !== 'cancelled'
+    );
+    const list = document.getElementById('db-orders-list');
+
+    if (mine.length === 0) {
+      list.innerHTML = '<p style="color:#aaa;text-align:center;padding:20px;font-size:13px;">No orders assigned yet. Wait for admin to assign.</p>';
+      return;
+    }
+
+    list.innerHTML = mine.map(o => `
+      <div class="db-order-row" onclick="showOrderDetail('${o.id}')">
+        <div>
+          <strong style="color:#FF6B35;">#${o.id}</strong>
+          <div style="font-size:12px;color:#888;margin-top:2px;">${o.items.map(i=>i.name).join(', ')}</div>
+          <div style="font-size:12px;color:#2D6A4F;font-weight:700;margin-top:2px;">₹${o.total} · ${o.paymentMethod === 'cod' ? '💵 COD' : '✅ Paid Online'}</div>
+        </div>
+        <span class="db-status-pill status-${o.status}">${o.status.replace('_',' ')}</span>
+      </div>`).join('');
+  }
+
+  // ── Order Detail ─────────────────────────────────────────
+  function showOrderDetail(orderId) {
+    const orders = JSON.parse(localStorage.getItem('ifmh_orders') || '[]');
+    const o = orders.find(o => o.id === orderId);
+    if (!o) return;
+
+    const detailCard = document.getElementById('db-order-detail');
+    const content    = document.getElementById('db-order-detail-content');
+    const actions    = document.getElementById('db-order-actions');
+    detailCard.style.display = 'block';
+
+    content.innerHTML = `
+      <div class="db-detail-row"><span>Order ID</span><strong>#${o.id}</strong></div>
+      <div class="db-detail-row"><span>Customer</span><strong>${o.customer?.name || '—'}</strong></div>
+      <div class="db-detail-row"><span>Phone</span><a href="tel:${o.customer?.phone}" style="color:#2D6A4F;font-weight:700;">${o.customer?.phone || '—'}</a></div>
+      <div class="db-detail-row"><span>Items</span><span>${o.items.map(i=>`${i.name}×${i.qty}`).join(', ')}</span></div>
+      <div class="db-detail-row"><span>Total</span><strong style="color:#FF6B35;">₹${o.total}</strong></div>
+      <div class="db-detail-row"><span>Payment</span><strong>${o.paymentMethod === 'cod' ? '💵 Cash on Delivery' : '✅ Paid Online'}</strong></div>
+      <div class="db-detail-row"><span>Status</span><span class="db-status-pill status-${o.status}">${o.status.replace('_',' ')}</span></div>
+      <div class="db-detail-row" style="align-items:flex-start;"><span>Address</span><span>${o.customer?.addresses?.[0] ? Object.values(o.customer.addresses[0]).filter(Boolean).join(', ') : 'Not specified'}</span></div>
+    `;
+
+    // Action buttons based on status
+    const statusFlow = { confirmed:'preparing', preparing:'ready', ready:'out_for_delivery', out_for_delivery:'delivered' };
+    const statusLabels = { preparing:'Mark Preparing 🍳', ready:'Mark Ready 📦', out_for_delivery:'Mark Picked Up 🛵', delivered:'Mark Delivered ✅' };
+    const next = statusFlow[o.status];
+
+    actions.innerHTML = '';
+    if (next) {
+      const btn = document.createElement('button');
+      btn.className = 'db-btn db-btn-green';
+      btn.textContent = statusLabels[next] || `Update → ${next}`;
+      btn.onclick = () => updateOrderStatus(orderId, next);
+      actions.appendChild(btn);
+    }
+
+    if (o.status === 'delivered' && o.paymentMethod === 'cod') {
+      const cashBtn = document.createElement('button');
+      cashBtn.className = 'db-btn db-btn-green';
+      cashBtn.textContent = '💵 Confirm Cash Collected';
+      cashBtn.onclick = () => confirmCashCollection(orderId);
+      actions.appendChild(cashBtn);
+    }
+
+    const callBtn = document.createElement('a');
+    callBtn.href = `tel:${o.customer?.phone}`;
+    callBtn.className = 'db-btn db-btn-outline';
+    callBtn.textContent = '📞 Call Customer';
+    actions.appendChild(callBtn);
+
+    detailCard.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  function updateOrderStatus(orderId, newStatus) {
+    const orders = JSON.parse(localStorage.getItem('ifmh_orders') || '[]');
+    const o = orders.find(o => o.id === orderId);
+    if (!o) return;
+    o.status = newStatus;
+    if (!o.statusHistory) o.statusHistory = [];
+    o.statusHistory.push({ status: newStatus, time: new Date().toISOString() });
+    localStorage.setItem('ifmh_orders', JSON.stringify(orders));
+    alert(`✅ Order ${orderId} updated to: ${newStatus.replace('_',' ')}`);
+    loadDbOrders();
+    showOrderDetail(orderId);
+
+    // Start location sharing automatically on pickup
+    if (newStatus === 'out_for_delivery' && !isSharing) {
+      startSharing(orderId);
+    }
+    // Stop on delivery
+    if (newStatus === 'delivered' && isSharing) {
+      stopSharing();
+    }
+  }
+
+  function confirmCashCollection(orderId) {
+    const orders = JSON.parse(localStorage.getItem('ifmh_orders') || '[]');
+    const o = orders.find(o => o.id === orderId);
+    if (!o) return;
+    o.paymentStatus = 'collected';
+    o.cashCollectedAt = new Date().toISOString();
+    localStorage.setItem('ifmh_orders', JSON.stringify(orders));
+    alert('✅ Cash collection confirmed!');
+    showOrderDetail(orderId);
+  }
+
+  // ── Location Sharing ─────────────────────────────────────
+  function toggleLocationSharing() {
+    if (isSharing) stopSharing();
+    else startSharing(currentBoy?.currentOrder);
+  }
+
+  function startSharing(orderId) {
+    if (!currentBoy) return;
+    isSharing = true;
+    document.getElementById('db-share-location-btn').textContent = '🔴 Stop Sharing';
+    document.getElementById('db-share-location-btn').style.background = '#E53935';
+    document.getElementById('db-status-badge').textContent = '🔴 Sharing Location';
+    LocationTracker.startDeliveryBoyTracking(currentBoy.id, orderId);
+
+    // Show map
+    setTimeout(() => {
+      document.getElementById('db-map-wrap').style.display = 'block';
+      LocationTracker.invalidateAllMaps();
+    }, 500);
+  }
+
+  function stopSharing() {
+    if (!currentBoy) return;
+    isSharing = false;
+    LocationTracker.stopDeliveryBoyTracking(currentBoy.id);
+    document.getElementById('db-share-location-btn').textContent = '📍 Share My Location';
+    document.getElementById('db-share-location-btn').style.background = '';
+    document.getElementById('db-status-badge').textContent = '● Available';
+  }
+
+  function showDbMap() {
+    const wrap = document.getElementById('db-map-wrap');
+    wrap.style.display = 'block';
+    navigator.geolocation.getCurrentPosition(pos => {
+      LocationTracker.showAddressMap(pos.coords.latitude, pos.coords.longitude);
+      LocationTracker.invalidateAllMaps();
+    }, () => {
+      // Default Delhi
+      LocationTracker.loadLeaflet(() => {
+        wrap.style.display = 'block';
+        LocationTracker.invalidateAllMaps();
+      });
+    });
+  }
+
+  // Auto-refresh orders every 15 seconds
+  setInterval(loadDbOrders, 15000);
+</script>
+</body>
+</html>
