@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Indian Food My Home</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset for admin page ── */
+    body { font-family:'Poppins',sans-serif; background:#F0F2F5; padding-bottom:0; }
+
+    /* ── Login Screen ── */
+    .admin-login-wrap {
+      min-height:100vh;
+      background:linear-gradient(135deg,#1A1A2E 0%,#16213E 50%,#0F3460 100%);
+      display:flex; align-items:center; justify-content:center; padding:20px;
+    }
+    .admin-login-card {
+      background:#fff; border-radius:24px; padding:40px 32px;
+      width:100%; max-width:380px;
+      box-shadow:0 24px 64px rgba(0,0,0,0.4);
+    }
+    .admin-login-logo { font-size:52px; text-align:center; margin-bottom:8px; }
+    .admin-login-title { font-size:22px; font-weight:900; text-align:center; color:#1A1A2E; }
+    .admin-login-sub   { font-size:12.5px; color:#aaa; text-align:center; margin-bottom:28px; }
+
+    /* ── Sidebar layout ── */
+    .admin-wrap { display:flex; min-height:100vh; }
+
+    .sidebar {
+      width:240px; min-height:100vh;
+      background:linear-gradient(180deg,#1A1A2E,#0F1623);
+      position:fixed; top:0; left:0; z-index:200;
+      display:flex; flex-direction:column;
+      overflow-y:auto;
+    }
+
+    .sidebar-logo {
+      padding:22px 20px 18px;
+      border-bottom:1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-logo-title { color:#FF8C5A; font-size:15px; font-weight:900; }
+    .sidebar-logo-sub   { color:rgba(255,255,255,0.4); font-size:10px; margin-top:2px; letter-spacing:1px; text-transform:uppercase; }
+
+    .sidebar-nav { padding:8px 0; flex:1; }
+    .sidebar-item {
+      display:flex; align-items:center; gap:10px;
+      padding:12px 20px; color:rgba(255,255,255,0.55);
+      font-size:13.5px; font-weight:600; cursor:pointer;
+      border-left:3px solid transparent;
+      transition:all 0.2s;
+    }
+    .sidebar-item:hover, .sidebar-item.active {
+      color:#fff; background:rgba(255,107,53,0.14);
+      border-left-color:#FF6B35;
+    }
+    .sidebar-item .icon { font-size:16px; }
+
+    .sidebar-footer {
+      padding:16px 20px;
+      border-top:1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-admin-info { color:rgba(255,255,255,0.5); font-size:11px; margin-bottom:10px; }
+    .sidebar-admin-email{ color:#FF8C5A; font-weight:700; font-size:12px; display:block; }
+
+    /* ── Main area ── */
+    .admin-main {
+      margin-left:240px;
+      flex:1;
+    }
+
+    .admin-topbar {
+      background:#fff;
+      padding:14px 24px;
+      display:flex; align-items:center; justify-content:space-between;
+      box-shadow:0 2px 8px rgba(0,0,0,0.07);
+      position:sticky; top:0; z-index:100;
+    }
+    .admin-topbar-title { font-size:16px; font-weight:800; color:#1A1A2E; }
+    .admin-logout-btn {
+      background:#FFE0D0; color:#E85520;
+      border:none; border-radius:8px;
+      padding:7px 16px; font-size:12.5px; font-weight:800;
+      cursor:pointer; font-family:inherit;
+      transition:background 0.18s;
+    }
+    .admin-logout-btn:hover { background:#FFD0B8; }
+
+    .admin-content { padding:24px; }
+
+    /* ── Pages ── */
+    .admin-page { display:none; }
+    .admin-page.active { display:block; }
+
+    /* ── Stat Cards ── */
+    .stats-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+      gap:16px; margin-bottom:24px;
+    }
+    .stat-card {
+      background:#fff; border-radius:16px; padding:20px;
+      box-shadow:0 2px 10px rgba(0,0,0,0.06);
+      border:1px solid rgba(0,0,0,0.04);
+      transition:transform 0.18s;
+    }
+    .stat-card:hover { transform:translateY(-3px); }
+    .stat-card .stat-icon { font-size:34px; margin-bottom:10px; }
+    .stat-card .stat-value{ font-size:28px; font-weight:900; color:#FF6B35; letter-spacing:-0.5px; }
+    .stat-card .stat-label{ font-size:11px; color:#aaa; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; margin-top:4px; }
+
+    /* ── Card wrapper ── */
+    .card {
+      background:#fff; border-radius:16px; padding:20px;
+      box-shadow:0 2px 10px rgba(0,0,0,0.06);
+      margin-bottom:20px;
+      border:1px solid rgba(0,0,0,0.04);
+    }
+    .card-title {
+      font-size:16px; font-weight:800; margin-bottom:16px;
+      padding-bottom:12px; border-bottom:2px solid #F0F0F0;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+
+    /* ── Table ── */
+    .admin-table { width:100%; border-collapse:collapse; font-size:13px; }
+    .admin-table th {
+      background:linear-gradient(135deg,#FF6B35,#E85520);
+      color:#fff; padding:11px 14px; text-align:left;
+      font-size:11.5px; font-weight:800;
+      text-transform:uppercase; letter-spacing:0.5px;
+    }
+    .admin-table th:first-child { border-radius:8px 0 0 0; }
+    .admin-table th:last-child  { border-radius:0 8px 0 0; }
+    .admin-table td {
+      padding:12px 14px; border-bottom:1px solid #F5F5F5;
+      vertical-align:middle;
+    }
+    .admin-table tbody tr { transition:background 0.15s; }
+    .admin-table tbody tr:hover td { background:#FFFAF8; }
+    .admin-table tbody tr:last-child td { border-bottom:none; }
+
+    /* ── Badges ── */
+    .badge {
+      display:inline-block; padding:3px 11px;
+      border-radius:999px; font-size:11px; font-weight:800;
+      letter-spacing:0.3px; text-transform:capitalize;
+    }
+    .badge-green     { background:#E8F5E9; color:#2E7D32; }
+    .badge-orange    { background:#FFF3E0; color:#E65100; }
+    .badge-red       { background:#FFEBEE; color:#C62828; }
+    .badge-blue      { background:#E3F2FD; color:#1565C0; }
+    .badge-purple    { background:#F3E5F5; color:#6A1B9A; }
+    .badge-grey      { background:#F5F5F5; color:#757575; }
+
+    .status-badge {
+      display:inline-flex; align-items:center; gap:5px;
+      padding:4px 12px; border-radius:999px;
+      font-size:11px; font-weight:800;
+    }
+    .status-placed           { background:#E3F2FD; color:#1565C0; }
+    .status-confirmed        { background:#E8F5E9; color:#2E7D32; }
+    .status-preparing        { background:#FFF3E0; color:#E65100; }
+    .status-ready            { background:#F3E5F5; color:#6A1B9A; }
+    .status-picked           { background:#E0F7FA; color:#00695C; }
+    .status-out_for_delivery { background:#FFF8E1; color:#F57F17; }
+    .status-delivered        { background:#E8F5E9; color:#1B5E20; }
+    .status-cancelled        { background:#FFEBEE; color:#C62828; }
+
+    /* ── Action buttons ── */
+    .btn-action {
+      padding:5px 13px; border-radius:7px;
+      font-size:11.5px; font-weight:800; cursor:pointer;
+      border:1.5px solid; font-family:inherit;
+      transition:background 0.15s, color 0.15s;
+    }
+    .btn-status { color:#1565C0; border-color:#1565C0; background:#fff; }
+    .btn-status:hover { background:#1565C0; color:#fff; }
+
+    /* ── CANCEL BUTTON ── */
+    .btn-cancel {
+      color:#C62828; border-color:#C62828; background:#fff;
+    }
+    .btn-cancel:hover { background:#C62828; color:#fff; }
+    .btn-cancel:disabled {
+      opacity:0.4; cursor:not-allowed;
+      pointer-events:none;
+    }
+
+    /* ── Cancel Modal ── */
+    .cancel-modal-backdrop {
+      position:fixed; inset:0;
+      background:rgba(0,0,0,0.55); backdrop-filter:blur(4px);
+      z-index:9999;
+      display:none; align-items:center; justify-content:center;
+      padding:20px;
+    }
+    .cancel-modal-backdrop.active { display:flex; }
+
+    .cancel-modal {
+      background:#fff; border-radius:20px; padding:28px;
+      max-width:420px; width:100%;
+      animation:popIn 0.25s ease;
+      box-shadow:0 20px 60px rgba(0,0,0,0.3);
+    }
+    @keyframes popIn {
+      from { transform:scale(0.88); opacity:0; }
+      to   { transform:scale(1);    opacity:1; }
+    }
+    .cancel-modal-icon   { font-size:52px; text-align:center; margin-bottom:12px; }
+    .cancel-modal-title  { font-size:20px; font-weight:900; text-align:center; color:#C62828; margin-bottom:6px; }
+    .cancel-modal-sub    { font-size:13px; color:#888; text-align:center; margin-bottom:20px; }
+    .cancel-modal-info   {
+      background:#FFF5F5; border:1.5px solid #FFCDD2;
+      border-radius:10px; padding:14px; margin-bottom:16px;
+      font-size:13px; line-height:1.6;
+    }
+    .cancel-modal-info strong { color:#C62828; }
+    .cancel-modal label  { font-size:12px; font-weight:700; color:#666; display:block; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px; }
+    .cancel-modal select, .cancel-modal textarea {
+      width:100%; padding:10px 12px;
+      border:2px solid #E0E0E0; border-radius:8px;
+      font-size:13.5px; font-family:inherit;
+      outline:none; margin-bottom:14px;
+      transition:border-color 0.18s;
+    }
+    .cancel-modal select:focus, .cancel-modal textarea:focus { border-color:#C62828; }
+    .cancel-modal textarea { resize:vertical; min-height:70px; }
+    .cancel-modal-actions { display:flex; gap:10px; }
+    .btn-confirm-cancel {
+      flex:1; padding:13px; border:none; border-radius:10px;
+      background:linear-gradient(135deg,#C62828,#E53935);
+      color:#fff; font-size:14.5px; font-weight:900;
+      cursor:pointer; font-family:inherit;
+      transition:transform 0.18s, box-shadow 0.18s;
+    }
+    .btn-confirm-cancel:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(198,40,40,0.4); }
+    .btn-keep-order {
+      flex:1; padding:13px; border:2px solid #E0E0E0; border-radius:10px;
+      background:#fff; color:#666; font-size:14.5px; font-weight:800;
+      cursor:pointer; font-family:inherit;
+    }
+    .btn-keep-order:hover { border-color:#aaa; }
+
+    /* ── Filters ── */
+    .filter-row {
+      display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;
+    }
+    .filter-select {
+      padding:8px 12px; border:2px solid #E0E0E0; border-radius:8px;
+      font-size:13px; font-family:inherit; outline:none; background:#fff;
+    }
+    .filter-select:focus { border-color:#FF6B35; }
+    .filter-search {
+      flex:1; padding:8px 14px; border:2px solid #E0E0E0; border-radius:8px;
+      font-size:13px; font-family:inherit; outline:none;
+      min-width:180px;
+    }
+    .filter-search:focus { border-color:#FF6B35; }
+
+    /* ── Toast ── */
+    #admin-toast-container {
+      position:fixed; top:16px; right:16px; z-index:99999;
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .admin-toast {
+      background:#fff; border-radius:12px; padding:12px 16px;
+      box-shadow:0 6px 24px rgba(0,0,0,0.15);
+      border-left:4px solid #FF6B35; font-size:13.5px; font-weight:600;
+      animation:slideInRight 0.3s ease; max-width:320px;
+    }
+    @keyframes slideInRight {
+      from { transform:translateX(110%); opacity:0; }
+      to   { transform:translateX(0);    opacity:1; }
+    }
+    .admin-toast.success { border-left-color:#2E7D32; }
+    .admin-toast.error   { border-left-color:#C62828; }
+
+    /* ── Empty state ── */
+    .empty-table { text-align:center; padding:48px 24px; color:#aaa; font-size:14px; }
+    .empty-table .empty-icon { font-size:48px; margin-bottom:10px; }
+
+    /* ── Overflow table wrapper ── */
+    .table-wrap { overflow-x:auto; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .sidebar     { transform:translateX(-100%); transition:transform 0.3s; }
+      .sidebar.open{ transform:translateX(0); }
+      .admin-main  { margin-left:0; }
+      .admin-topbar{ padding:12px 16px; }
+      .admin-content{ padding:14px; }
+    }
+
+    /* ── Form elements in admin ── */
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .form-group { margin-bottom:14px; }
+    .form-label { font-size:11.5px; font-weight:700; color:#666; text-transform:uppercase; letter-spacing:0.6px; display:block; margin-bottom:6px; }
+    .form-input { width:100%; padding:10px 13px; border:2px solid #E0E0E0; border-radius:8px; font-size:14px; font-family:inherit; outline:none; }
+    .form-input:focus { border-color:#FF6B35; }
+  </style>
+</head>
+<body>
+
+<!-- ── NOTIFICATION CONTAINER ───────────────────────────── -->
+<div id="admin-toast-container"></div>
+
+<!-- ── CANCEL CONFIRMATION MODAL ────────────────────────── -->
+<div class="cancel-modal-backdrop" id="cancel-modal">
+  <div class="cancel-modal">
+    <div class="cancel-modal-icon">⚠️</div>
+    <h2 class="cancel-modal-title">Cancel Order?</h2>
+    <p class="cancel-modal-sub">This action cannot be undone. The customer will be notified.</p>
+
+    <div class="cancel-modal-info" id="cancel-order-info">
+      <!-- filled dynamically -->
+    </div>
+
+    <label>Cancellation Reason *</label>
+    <select id="cancel-reason-select">
+      <option value="">— Select a reason —</option>
+      <option value="Item out of stock">Item out of stock</option>
+      <option value="Restaurant closed">Restaurant closed</option>
+      <option value="Customer requested cancellation">Customer requested cancellation</option>
+      <option value="Incorrect order details">Incorrect order details</option>
+      <option value="Delivery not possible to this area">Delivery not possible to this area</option>
+      <option value="Payment issue">Payment issue</option>
+      <option value="Other">Other (enter below)</option>
+    </select>
+
+    <label>Additional Notes (optional)</label>
+    <textarea id="cancel-notes" placeholder="Any additional details…"></textarea>
+
+    <div class="cancel-modal-actions">
+      <button class="btn-keep-order" onclick="closeCancelModal()">Keep Order</button>
+      <button class="btn-confirm-cancel" onclick="confirmCancelOrder()">Yes, Cancel Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── LOGIN SCREEN ──────────────────────────────────────── -->
+<div class="admin-login-wrap" id="admin-login-screen">
+  <div class="admin-login-card">
+    <div class="admin-login-logo">🛡️</div>
+    <h2 class="admin-login-title">Admin Dashboard</h2>
+    <p class="admin-login-sub">Indian Food My Home — Secure Admin Panel</p>
+
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input type="email" id="admin-email" class="form-input" value="admin@ifmh.com"
+        placeholder="admin@ifmh.com" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" id="admin-pass" class="form-input" value="admin123"
+        placeholder="••••••••" autocomplete="current-password"
+        onkeydown="if(event.key==='Enter') doAdminLogin()">
+    </div>
+    <button onclick="doAdminLogin()" class="btn-primary" style="width:100%;justify-content:center;margin-top:4px;">
+      Login to Dashboard 🔐
+    </button>
+    <p id="admin-login-err" style="color:#C62828;font-size:12px;text-align:center;margin-top:10px;display:none;"></p>
+    <p style="text-align:center;margin-top:14px;font-size:11.5px;color:#aaa;">
+      Default: admin@ifmh.com / admin123
+    </p>
+    <a href="../index.html" style="display:block;text-align:center;margin-top:10px;font-size:13px;color:#2D6A4F;font-weight:600;">
+      ← Back to Website
+    </a>
+  </div>
+</div>
+
+<!-- ── DASHBOARD ─────────────────────────────────────────── -->
+<div class="admin-wrap" id="admin-dashboard" style="display:none;">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="admin-sidebar">
+    <div class="sidebar-logo">
+      <div style="font-size:28px;margin-bottom:4px;">🍛</div>
+      <div class="sidebar-logo-title">IFMH Admin</div>
+      <div class="sidebar-logo-sub">Management Panel</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-item active" onclick="showPage('dashboard',this)">
+        <span class="icon">📊</span> Dashboard
+      </div>
+      <div class="sidebar-item" onclick="showPage('orders',this)">
+        <span class="icon">📦</span> Orders
+      </div>
+      <div class="sidebar-item" onclick="showPage('customers',this)">
+        <span class="icon">👥</span> Customers
+      </div>
+      <div class="sidebar-item" onclick="showPage('menu-mgmt',this)">
+        <span class="icon">🍽️</span> Menu Items
+      </div>
+      <div class="sidebar-item" onclick="showPage('payments',this)">
+        <span class="icon">💰</span> Payments
+      </div>
+      <div class="sidebar-item" onclick="showPage('reports',this)">
+        <span class="icon">📈</span> Reports
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-admin-info">
+        Logged in as<br>
+        <span class="sidebar-admin-email" id="sidebar-email">—</span>
+      </div>
+      <div class="sidebar-item" onclick="doAdminLogout()" style="padding:8px 0;color:rgba(255,80,80,0.8);">
+        <span class="icon">🚪</span> Logout
+      </div>
+      <a href="../index.html" style="display:block;margin-top:8px;font-size:12px;color:rgba(255,255,255,0.4);text-decoration:none;">
+        ← View Website
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Area -->
+  <main class="admin-main">
+
+    <!-- Top Bar -->
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button onclick="document.getElementById('admin-sidebar').classList.toggle('open')"
+          style="display:none;background:none;border:none;font-size:22px;cursor:pointer;"
+          id="sidebar-toggle">☰</button>
+        <span class="admin-topbar-title" id="page-title">Dashboard Overview</span>
+      </div>
+      <button class="admin-logout-btn" onclick="doAdminLogout()">🚪 Logout</button>
+    </div>
+
+    <div class="admin-content">
+
+      <!-- ── DASHBOARD PAGE ─────────────────────────────── -->
+      <div class="admin-page active" id="page-dashboard">
+        <div class="stats-grid" id="stats-grid"></div>
+        <div class="card">
+          <div class="card-title">
+            Recent Orders
+            <span style="font-size:12px;color:#FF6B35;font-weight:700;cursor:pointer;" onclick="showPage('orders',null)">View All →</span>
+          </div>
+          <div class="table-wrap">
+            <table class="admin-table" id="recent-orders-table">
+              <thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+              <tbody id="recent-orders-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ORDERS PAGE ───────────────────────────────── -->
+      <div class="admin-page" id="page-orders">
+        <div class="card">
+          <div class="card-title">
+            All Orders
+            <span id="orders-count" style="font-size:13px;color:#aaa;font-weight:500;"></span>
+          </div>
+
+          <div class="filter-row">
+            <input class="filter-search" id="order-search"
+              placeholder="🔍  Search by Order ID or Customer…"
+              oninput="renderOrdersTable()">
+            <select class="filter-select" id="order-status-filter" onchange="renderOrdersTable()">
+              <option value="">All Statuses</option>
+              <option value="placed">Placed</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="preparing">Preparing</option>
+              <option value="ready">Ready</option>
+              <option value="out_for_delivery">Out for Delivery</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <select class="filter-select" id="order-payment-filter" onchange="renderOrdersTable()">
+              <option value="">All Payments</option>
+              <option value="cod">COD</option>
+              <option value="upi">UPI</option>
+              <option value="gpay">Google Pay</option>
+              <option value="phonepe">PhonePe</option>
+              <option value="paytm">Paytm</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Items</th>
+                  <th>Total</th>
+                  <th>Payment</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Update Status</th>
+                  <th>Cancel</th>
+                </tr>
+              </thead>
+              <tbody id="orders-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CUSTOMERS PAGE ───────────────────────────── -->
+      <div class="admin-page" id="page-customers">
+        <div class="card">
+          <div class="card-title">Registered Customers</div>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Orders</th><th>Joined</th></tr></thead>
+              <tbody id="customers-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MENU PAGE ─────────────────────────────────── -->
+      <div class="admin-page" id="page-menu-mgmt">
+        <div class="card">
+          <div class="card-title">Menu Items</div>
+          <div id="menu-items-list" style="max-height:500px;overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <!-- ── PAYMENTS PAGE ────────────────────────────── -->
+      <div class="admin-page" id="page-payments">
+        <div class="stats-grid" id="payment-stats-grid"></div>
+        <div class="card">
+          <div class="card-title">Payment Records</div>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Order ID</th><th>Customer</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
+              <tbody id="payments-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── REPORTS PAGE ──────────────────────────────── -->
+      <div class="admin-page" id="page-reports">
+        <div class="stats-grid" id="reports-stats-grid"></div>
+        <div class="card">
+          <div class="card-title">Export Data</div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="exportCSV('orders')">📦 Export Orders CSV</button>
+            <button class="btn-primary" onclick="exportCSV('customers')">👥 Export Customers CSV</button>
+            <button class="btn-primary" onclick="exportCSV('payments')">💰 Export Payments CSV</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /admin-content -->
+  </main>
+</div><!-- /admin-wrap -->
+
+<!-- ── SCRIPTS ───────────────────────────────────────────── -->
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script>
+'use strict';
+
+// ══════════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════════
+function toast(msg, type = 'info') {
+  const c = document.getElementById('admin-toast-container');
+  const t = document.createElement('div');
+  t.className = `admin-toast ${type}`;
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 4000);
+}
+
+function formatDate(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString('en-IN', {
+    day:'2-digit', month:'short', year:'numeric',
+    hour:'2-digit', minute:'2-digit'
+  });
+}
+
+function statusBadge(status) {
+  return `<span class="status-badge status-${status}">${status.replace(/_/g,' ')}</span>`;
+}
+
+// ══════════════════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════════════════
+function doAdminLogin() {
+  const email = document.getElementById('admin-email').value.trim();
+  const pass  = document.getElementById('admin-pass').value.trim();
+  const err   = document.getElementById('admin-login-err');
+
+  const result = AdminAuth.login(email, pass);
+  if (!result.ok) {
+    err.textContent = '❌ ' + result.error;
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+  document.getElementById('admin-login-screen').style.display  = 'none';
+  document.getElementById('admin-dashboard').style.display = 'flex';
+  document.getElementById('sidebar-email').textContent = email;
+  renderDashboard();
+}
+
+function doAdminLogout() {
+  AdminAuth.logout();
+  document.getElementById('admin-login-screen').style.display  = 'flex';
+  document.getElementById('admin-dashboard').style.display = 'none';
+}
+
+// Auto-login if valid session exists
+window.addEventListener('load', () => {
+  if (AdminAuth.isLoggedIn()) {
+    const email = localStorage.getItem('ifmh_admin_email') || 'Admin';
+    document.getElementById('admin-login-screen').style.display  = 'none';
+    document.getElementById('admin-dashboard').style.display = 'flex';
+    document.getElementById('sidebar-email').textContent = email;
+    renderDashboard();
+  }
+
+  // Mobile sidebar toggle visibility
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebar-toggle').style.display = 'block';
+  }
+});
+
+// ══════════════════════════════════════════════════════════
+// PAGE NAVIGATION
+// ══════════════════════════════════════════════════════════
+const PAGE_TITLES = {
+  dashboard: 'Dashboard Overview',
+  orders:    'Order Management',
+  customers: 'Customers',
+  'menu-mgmt': 'Menu Items',
+  payments:  'Payments',
+  reports:   'Reports'
+};
+
+function showPage(page, navEl) {
+  // Guard — must be logged in
+  if (!AdminAuth.isLoggedIn()) { doAdminLogout(); return; }
+
+  document.querySelectorAll('.admin-page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${page}`)?.classList.add('active');
+
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+  if (navEl) navEl.classList.add('active');
+
+  document.getElementById('page-title').textContent = PAGE_TITLES[page] || page;
+
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'orders')    renderOrdersTable();
+  if (page === 'customers') renderCustomers();
+  if (page === 'payments')  renderPayments();
+  if (page === 'reports')   renderReports();
+  if (page === 'menu-mgmt') renderMenuItems();
+
+  // Close mobile sidebar
+  document.getElementById('admin-sidebar').classList.remove('open');
+}
+
+// ══════════════════════════════════════════════════════════
+// DATA HELPERS
+// ══════════════════════════════════════════════════════════
+function getOrders()   { return JSON.parse(localStorage.getItem('ifmh_orders')   || '[]'); }
+function getUsers()    { return JSON.parse(localStorage.getItem('ifmh_users')     || '[]'); }
+function getDelivery() { return JSON.parse(localStorage.getItem('ifmh_delivery_boys') || '[]'); }
+
+// ══════════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════════
+function renderDashboard() {
+  const orders    = getOrders();
+  const users     = getUsers();
+  const revenue   = orders
+    .filter(o => o.status !== 'cancelled')
+    .reduce((s,o) => s + (o.total || 0), 0);
+  const pending   = orders.filter(o => !['delivered','cancelled'].includes(o.status)).length;
+  const delivered = orders.filter(o => o.status === 'delivered').length;
+  const cancelled = orders.filter(o => o.status === 'cancelled').length;
+
+  document.getElementById('stats-grid').innerHTML = [
+    { icon:'💰', value:`₹${revenue.toLocaleString()}`, label:'Revenue (excl. cancelled)' },
+    { icon:'📦', value: orders.length,  label:'Total Orders' },
+    { icon:'✅', value: delivered,       label:'Delivered' },
+    { icon:'⏳', value: pending,         label:'Pending' },
+    { icon:'❌', value: cancelled,       label:'Cancelled' },
+    { icon:'👥', value: users.length,    label:'Customers' },
+  ].map(s => `
+    <div class="stat-card">
+      <div class="stat-icon">${s.icon}</div>
+      <div class="stat-value">${s.value}</div>
+      <div class="stat-label">${s.label}</div>
+    </div>`).join('');
+
+  // Recent 10 orders
+  buildOrderRows('recent-orders-body', orders.slice(-10).reverse(), true);
+}
+
+// ══════════════════════════════════════════════════════════
+// ORDERS TABLE
+// ══════════════════════════════════════════════════════════
+function renderOrdersTable() {
+  const search  = (document.getElementById('order-search')?.value || '').toLowerCase();
+  const status  = document.getElementById('order-status-filter')?.value  || '';
+  const payment = document.getElementById('order-payment-filter')?.value || '';
+
+  let orders = getOrders().reverse();
+
+  if (search)  orders = orders.filter(o =>
+    o.id?.toLowerCase().includes(search) ||
+    o.customer?.name?.toLowerCase().includes(search));
+
+  if (status)  orders = orders.filter(o => o.status === status);
+  if (payment) orders = orders.filter(o => o.paymentMethod === payment);
+
+  document.getElementById('orders-count').textContent =
+    `${orders.length} order${orders.length !== 1 ? 's' : ''}`;
+
+  buildOrderRows('orders-body', orders, false);
+}
+
+function buildOrderRows(tbodyId, orders, compact) {
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody) return;
+
+  if (orders.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9">
+      <div class="empty-table">
+        <div class="empty-icon">📭</div>No orders found.
+      </div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = orders.map(o => {
+    const isCancelled  = o.status === 'cancelled';
+    const isDelivered  = o.status === 'delivered';
+    const canCancel    = !isCancelled && !isDelivered;
+    const itemsSummary = (o.items || []).map(i => `${i.name}×${i.qty}`).join(', ');
+    const itemsDisplay = itemsSummary.length > 40
+      ? itemsSummary.slice(0, 40) + '…'
+      : itemsSummary;
+
+    // Cancel row style
+    const rowStyle = isCancelled ? 'style="opacity:0.6;"' : '';
+
+    return `
+    <tr ${rowStyle}>
+      <td><strong style="color:#FF6B35;">${o.id}</strong>
+        ${isCancelled ? '<br><small style="color:#C62828;font-size:10px;">CANCELLED</small>' : ''}
+      </td>
+      <td>
+        ${o.customer?.name || 'Guest'}<br>
+        <small style="color:#aaa;">${o.customer?.phone || ''}</small>
+      </td>
+      <td style="max-width:160px;font-size:12px;" title="${itemsSummary}">${itemsDisplay}</td>
+      <td><strong>₹${o.total}</strong></td>
+      <td><span class="badge badge-blue">${(o.paymentMethod||'').toUpperCase()}</span></td>
+      <td>${statusBadge(o.status)}</td>
+      <td style="font-size:12px;">${formatDate(o.createdAt)}</td>
+      <td>
+        ${!isCancelled && !isDelivered ? `
+        <select onchange="adminUpdateStatus('${o.id}', this.value)"
+          style="font-size:11px;border:1.5px solid #E0E0E0;border-radius:6px;padding:4px 6px;font-family:inherit;cursor:pointer;">
+          <option value="">— Update —</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="preparing">Preparing</option>
+          <option value="ready">Ready</option>
+          <option value="out_for_delivery">Out for Delivery</option>
+          <option value="delivered">Delivered</option>
+        </select>` : `<span style="color:#aaa;font-size:12px;">—</span>`}
+      </td>
+      <td>
+        <button
+          class="btn-action btn-cancel"
+          onclick="openCancelModal('${o.id}')"
+          ${canCancel ? '' : 'disabled'}
+          title="${isCancelled ? 'Already cancelled' : isDelivered ? 'Already delivered' : 'Cancel this order'}">
+          ${isCancelled ? '✓ Cancelled' : '✕ Cancel'}
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+// CANCEL ORDER FLOW
+// ══════════════════════════════════════════════════════════
+let _pendingCancelId = null;
+
+function openCancelModal(orderId) {
+  // ── Permission check BEFORE opening modal ──
+  if (!AdminAuth.isLoggedIn()) {
+    toast('❌ Session expired. Please log in again.', 'error');
+    doAdminLogout();
+    return;
+  }
+
+  const orders = getOrders();
+  const order  = orders.find(o => o.id === orderId);
+  if (!order) { toast('Order not found.', 'error'); return; }
+
+  if (order.status === 'cancelled') {
+    toast('This order is already cancelled.', 'error'); return;
+  }
+  if (order.status === 'delivered') {
+    toast('Cannot cancel a delivered order.', 'error'); return;
+  }
+
+  _pendingCancelId = orderId;
+
+  const items = (order.items || []).map(i => `${i.name} ×${i.qty}`).join(', ');
+  document.getElementById('cancel-order-info').innerHTML = `
+    <strong>Order:</strong> ${order.id}<br>
+    <strong>Customer:</strong> ${order.customer?.name || 'Guest'} (${order.customer?.phone || '—'})<br>
+    <strong>Items:</strong> ${items}<br>
+    <strong>Total:</strong> ₹${order.total}<br>
+    <strong>Current Status:</strong> ${order.status}
+  `;
+
+  document.getElementById('cancel-reason-select').value = '';
+  document.getElementById('cancel-notes').value = '';
+  document.getElementById('cancel-modal').classList.add('active');
+}
+
+function closeCancelModal() {
+  _pendingCancelId = null;
+  document.getElementById('cancel-modal').classList.remove('active');
+}
+
+function confirmCancelOrder() {
+  // ── Re-verify admin permission at the moment of action ──
+  if (!AdminAuth.isLoggedIn()) {
+    toast('❌ Session expired. Log in again.', 'error');
+    closeCancelModal();
+    doAdminLogout();
+    return;
+  }
+
+  if (!_pendingCancelId) {
+    toast('No order selected.', 'error'); return;
+  }
+
+  const reasonSelect = document.getElementById('cancel-reason-select').value;
+  const notes        = document.getElementById('cancel-notes').value.trim();
+
+  if (!reasonSelect) {
+    // Highlight the select
+    document.getElementById('cancel-reason-select').style.borderColor = '#C62828';
+    toast('Please select a cancellation reason.', 'error');
+    return;
+  }
+  document.getElementById('cancel-reason-select').style.borderColor = '';
+
+  const reason = notes ? `${reasonSelect} — ${notes}` : reasonSelect;
+
+  // ── Call the permission-enforced cancel function ──
+  const result = OrderManager.cancelOrder(_pendingCancelId, reason);
+
+  if (!result.ok) {
+    toast('❌ ' + result.error, 'error');
+    closeCancelModal();
+    return;
+  }
+
+  toast(`✅ Order ${_pendingCancelId} cancelled successfully.`, 'success');
+  closeCancelModal();
+  renderOrdersTable();
+
+  // Also refresh dashboard if visible
+  if (document.getElementById('page-dashboard').classList.contains('active')) {
+    renderDashboard();
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+// UPDATE ORDER STATUS (non-cancel)
+// ══════════════════════════════════════════════════════════
+function adminUpdateStatus(orderId, newStatus) {
+  if (!newStatus) return;
+
+  if (!AdminAuth.isLoggedIn()) {
+    toast('❌ Session expired.', 'error');
+    doAdminLogout();
+    return;
+  }
+
+  const result = OrderManager.updateStatus(orderId, newStatus);
+  if (!result.ok) {
+    toast('❌ ' + result.error, 'error');
+  } else {
+    toast(`✅ Order ${orderId} → ${newStatus.replace(/_/g,' ')}`, 'success');
+    renderOrdersTable();
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+// CUSTOMERS
+// ══════════════════════════════════════════════════════════
+function renderCustomers() {
+  const users  = getUsers();
+  const orders = getOrders();
+  const tbody  = document.getElementById('customers-body');
+
+  if (users.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="empty-table"><div class="empty-icon">👥</div>No customers yet.</div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = users.map(u => {
+    const count = orders.filter(o => o.customer?.id === u.id).length;
+    return `
+    <tr>
+      <td><strong>${u.name}</strong></td>
+      <td>${u.email}</td>
+      <td>${u.phone || '—'}</td>
+      <td><span class="badge badge-blue">${count}</span></td>
+      <td style="font-size:12px;">${formatDate(u.createdAt)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+// PAYMENTS
+// ══════════════════════════════════════════════════════════
+function renderPayments() {
+  const orders = getOrders();
+  const online = orders.filter(o => o.paymentMethod !== 'cod' && o.status !== 'cancelled').reduce((s,o) => s+o.total,0);
+  const cod    = orders.filter(o => o.paymentMethod === 'cod' && o.status !== 'cancelled').reduce((s,o) => s+o.total,0);
+
+  document.getElementById('payment-stats-grid').innerHTML = [
+    { icon:'💳', value:`₹${online}`, label:'Online Payments' },
+    { icon:'💵', value:`₹${cod}`,    label:'Cash on Delivery' },
+    { icon:'💰', value:`₹${online+cod}`, label:'Total Revenue' },
+  ].map(s => `<div class="stat-card"><div class="stat-icon">${s.icon}</div><div class="stat-value">${s.value}</div><div class="stat-label">${s.label}</div></div>`).join('');
+
+  document.getElementById('payments-body').innerHTML = orders.reverse().map(o => `
+    <tr>
+      <td><strong style="color:#FF6B35;">${o.id}</strong></td>
+      <td>${o.customer?.name || 'Guest'}</td>
+      <td><strong>₹${o.total}</strong></td>
+      <td><span class="badge badge-blue">${(o.paymentMethod||'').toUpperCase()}</span></td>
+      <td><span class="badge ${o.status === 'cancelled' ? 'badge-red' : o.paymentStatus==='paid' ? 'badge-green' : 'badge-orange'}">
+        ${o.status === 'cancelled' ? 'cancelled' : o.paymentStatus}
+      </span></td>
+      <td style="font-size:12px;">${formatDate(o.createdAt)}</td>
+    </tr>`).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+// REPORTS
+// ══════════════════════════════════════════════════════════
+function renderReports() {
+  const orders = getOrders();
+  const users  = getUsers();
+  const rev    = orders.filter(o=>o.status!=='cancelled').reduce((s,o)=>s+o.total,0);
+
+  document.getElementById('reports-stats-grid').innerHTML = [
+    { icon:'💰', value:`₹${rev}`,             label:'Total Revenue' },
+    { icon:'📦', value: orders.length,          label:'Total Orders' },
+    { icon:'✅', value: orders.filter(o=>o.status==='delivered').length, label:'Delivered' },
+    { icon:'❌', value: orders.filter(o=>o.status==='cancelled').length, label:'Cancelled' },
+    { icon:'👥', value: users.length,            label:'Customers' },
+  ].map(s => `<div class="stat-card"><div class="stat-icon">${s.icon}</div><div class="stat-value">${s.value}</div><div class="stat-label">${s.label}</div></div>`).join('');
+}
+
+function exportCSV(type) {
+  let headers, data;
+  if (type === 'orders') {
+    headers = ['Order ID','Customer','Email','Items','Total','Payment','Status','Date','Cancelled By','Cancel Reason'];
+    data = getOrders().map(o => [
+      o.id, o.customer?.name, o.customer?.email,
+      (o.items||[]).map(i=>i.name).join(';'),
+      o.total, o.paymentMethod, o.status,
+      o.createdAt, o.cancelledBy||'', o.cancelReason||''
+    ]);
+  } else if (type === 'customers') {
+    headers = ['Name','Email','Phone','Joined'];
+    data = getUsers().map(u => [u.name, u.email, u.phone, u.createdAt]);
+  } else {
+    headers = ['Order ID','Customer','Amount','Method','Status','Date'];
+    data = getOrders().map(o => [o.id, o.customer?.name, o.total, o.paymentMethod, o.paymentStatus, o.createdAt]);
+  }
+
+  const csv  = [headers, ...data].map(r => r.map(v => `"${v||''}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type:'text/csv' });
+  const a    = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(blob),
+    download: `ifmh_${type}_${Date.now()}.csv`
+  });
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  toast('✅ CSV downloaded!', 'success');
+}
+
+// ══════════════════════════════════════════════════════════
+// MENU ITEMS
+// ══════════════════════════════════════════════════════════
+function renderMenuItems() {
+  const list = document.getElementById('menu-items-list');
+  list.innerHTML = ALL_FOOD_ITEMS.map(item => `
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #F5F5F5;">
+      <img src="../${item.image}" style="width:52px;height:52px;border-radius:10px;object-fit:cover;flex-shrink:0;"
+        onerror="this.src='https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=52&h=52&fit=crop'">
+      <div style="flex:1;">
+        <strong style="font-size:13.5px;">${item.name}</strong>
+        <div style="font-size:11.5px;color:#aaa;">${item.category} · ${item.subcategory} · ₹${item.price}</div>
+      </div>
+      <span class="badge ${item.category==='Veg'?'badge-green':'badge-red'}">${item.category}</span>
+    </div>`).join('');
+}
+
+// Close cancel modal on backdrop click
+document.getElementById('cancel-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('cancel-modal')) closeCancelModal();
+});
+</script>
+</body>
+</html>
